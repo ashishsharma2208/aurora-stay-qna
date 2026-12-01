@@ -7,7 +7,7 @@ def retrieve(query: str, k: int = 2,vectorstore=None) -> list[str]:
     results = vectorstore.similarity_search(query, k=k)
 
     # Return each chunk with its content and metadata
-    return [
+    return [ 
         f"Content:\n{r.page_content}\n\nMetadata:\n{r.metadata}"
         for r in results
     ]
@@ -16,7 +16,7 @@ def retrieve(query: str, k: int = 2,vectorstore=None) -> list[str]:
 def generate(query, retrieved_chunks,model) -> str:
 
     prompt = f"""
-    You are an AI assistant answering questions about medical insurance policies.
+    You are an AI assistant answering questions about hotel policies.
 
     User Query:
     {query}
@@ -53,14 +53,18 @@ def rag(
     max_tokens: int = 512,
     vectorstore=None
 ):
+    # Retrieve API configurations with fallback to Great Learning's proxy URL
+    api_key = os.getenv('OPENAI_API_KEY')
+    api_base = os.getenv('OPENAI_API_BASE', 'https://aibe.mygreatlearning.com/openai/v1')
+
     # Create the generator model
     model = ChatOpenAI(
         model=model_name,
         temperature=temperature,
         top_p=top_p,
         max_tokens=max_tokens,
-        openai_api_key=os.getenv('OPENAI_API_KEY'),
-        openai_api_base=os.getenv('OPENAI_API_BASE')
+        openai_api_key=api_key,
+        openai_api_base=api_base
     )
 
     # Retrieve relevant chunks
